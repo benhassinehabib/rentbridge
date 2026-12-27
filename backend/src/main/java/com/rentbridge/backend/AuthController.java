@@ -29,4 +29,12 @@ public class AuthController {
                 request.fullName(), request.role()));
         return Map.of("id", user.getId(), "email", user.getEmail(), "role", user.getRole());
     }
+    @PostMapping("/login")
+    public Map<String, Object> login(@Valid @RequestBody LoginRequest request) {
+        User user = users.findByEmail(request.email().toLowerCase())
+                .filter(u -> encoder.matches(request.password(), u.getPasswordHash()))
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "Wrong email or password"));
+        return Map.of("id", user.getId(), "fullName", user.getFullName(), "role", user.getRole());
+    }
 }
